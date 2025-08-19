@@ -9,6 +9,11 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+generator seeder {
+  provider = "prisma-client-js"
+  output   = "../prisma/seed"
+}
+
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
