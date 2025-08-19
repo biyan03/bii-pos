@@ -1,4 +1,5 @@
 import { signIn } from 'next-auth/react';
+import { toast } from 'react-toastify';
 
 export interface LoginCredentials {
   email: string;
@@ -43,17 +44,34 @@ export class AuthService {
         };
       }
 
-      if (response?.error === 'CredentialsSignin') {
+      // If there's no response, it's a network error
+      if (!response) {
+        toast.error('Network error. Please check your connection.');
         return {
           success: false,
-          error: 'Invalid email or password.',
+          error: 'Network error. Please check your connection.',
         };
       }
 
-      if (response?.error) {
+      // Handle specific auth errors
+      if (response.error) {
+        let errorMessage = 'Invalid email or password.';
+        
+        switch (response.error) {
+          case 'CredentialsSignin':
+            errorMessage = 'Invalid email or password.';
+            break;
+          case 'AccessDenied':
+            errorMessage = 'Access denied. Please contact support.';
+            break;
+          default:
+            errorMessage = 'An error occurred during sign in.';
+        }
+        
+        toast.error(errorMessage);
         return {
           success: false,
-          error: 'An error occurred during sign in.',
+          error: errorMessage,
         };
       }
 

@@ -33,7 +33,6 @@ export const authOptions: AuthOptions = {
   ],
   pages: {
     signIn: "/login",
-    error: "/login",
   },
   callbacks: {
     async jwt({ token, user }) {
