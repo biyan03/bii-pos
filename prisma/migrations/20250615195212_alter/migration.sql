@@ -1,0 +1,19 @@
+-- AlterTable
+ALTER TABLE `Product` ADD COLUMN `updateAt` DATETIME(3) NULL;
+
+-- AlterTable
+ALTER TABLE `Stock` ADD COLUMN `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    ADD COLUMN `updateAt` DATETIME(3) NULL;
+
+-- AlterTable
+ALTER TABLE `Store` ADD COLUMN `updateAt` DATETIME(3) NULL;
+
+-- AlterTable
+ALTER TABLE `Transaction` ADD COLUMN `updateAt` DATETIME(3) NULL;
+
+-- AlterTable
+ALTER TABLE `TransactionDetail` ADD COLUMN `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    ADD COLUMN `updateAt` DATETIME(3) NULL;
+
+-- AlterTable
+ALTER TABLE `User` ADD COLUMN `updateAt` DATETIME(3) NULL;
