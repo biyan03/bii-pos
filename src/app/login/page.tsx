@@ -1,53 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { AuthService, LoginCredentials } from '@/services/auth.service';
-import { toast } from 'react-toastify';
 
 export default function LoginPage() {
-  const [formData, setFormData] = useState<LoginCredentials>({
-    email: '',
-    password: '',
-  });
-  const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
-  
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    if (error) setError('');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    
-    try {
-      const response = await AuthService.login(formData);
-
-      if (!response.success) {
-        setError(response.error || 'An unexpected error occurred');
-        return;
-      }
-
-      toast.success('Login successful!');
-      router.push('/dashboard');
-    } catch (err) {
-      const errorMessage = 'An unexpected error occurred. Please try again.';
-      setError(errorMessage);
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50">
@@ -177,7 +132,7 @@ export default function LoginPage() {
 
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <a href="#" className="text-blue-600 hover:text-blue-500">
               Sign up
             </a>

@@ -1,12 +1,11 @@
-import { getServerSession } from 'next-auth'
-import { authOptions } from '../api/auth/route'
+// import { getServerSession } from 'next-auth'
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
+  // const session = await getServerSession(authOptions);
 
-  if (!session) {
-    return <p className="text-center text-red-600">Access Denied</p>;
-  }
+  // if (!session) {
+  //   return <p className="text-center text-red-600">Access Denied</p>;
+  // }
 
   return (
     <div className="text-center mt-12">
