@@ -1,7 +1,6 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '../api/auth/[...nextauth]/route'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import Sidebar from '../../components/templates/Siderbar'
 import { 
   faChartLine, 
   faDollarSign, 
@@ -10,6 +9,7 @@ import {
  faPercentage
 } from '@fortawesome/free-solid-svg-icons'
 import Header from '@/components/templates/Header'
+import Sidebar from '@/components/templates/Siderbar'
 
 export default async function DashboardPage() {
  const session = await getServerSession(authOptions);

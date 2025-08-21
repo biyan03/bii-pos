@@ -13,7 +13,7 @@ export default async function Header() {
     if (!session) {
         return (
             <header className="bg-white shadow-sm p-4 flex items-center justify-between dark:bg-gray-800 dark:shadow-gray-900">
-                <div className="flex items-right space-x-4">
+                <div className="flex items-center space-x-4">
                     <ThemeToggle />
                     <button className="p-2 hover:bg-gray-100 rounded-full transition-all duration-200 relative dark:hover:bg-gray-700">
                         <FontAwesomeIcon icon={faBell} className="w-6 h-6 text-gray-600 dark:text-gray-300" />
@@ -26,21 +26,21 @@ export default async function Header() {
 
     return (
         <header className="bg-white shadow-sm p-4 flex items-center justify-between dark:bg-gray-800 dark:shadow-gray-900">
-            <div className="flex items-right space-x-4">
+            <div className="flex items-center space-x-4">
                 <ThemeToggle />
                 <button className="p-2 hover:bg-gray-100 rounded-full transition-all duration-200 relative dark:hover:bg-gray-700">
                     <FontAwesomeIcon icon={faBell} className="w-6 h-6 text-gray-600 dark:text-gray-300" />
                     <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
                 </button>
-
-                <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold">
-                        {session.user?.email?.[0]?.toUpperCase() || 'U'}
-                    </div>
-                    <div className="hidden md:block">
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">{session.user?.email || 'User'}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
-                    </div>
+            </div>
+            
+            <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold">
+                    {session.user?.email?.[0]?.toUpperCase() || 'U'}
+                </div>
+                <div className="hidden md:block">
+                    <p className="text-sm font-medium text-gray-900 dark:text-white">{session.user?.email || 'User'}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
                 </div>
             </div>
         </header>

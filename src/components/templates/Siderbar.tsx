@@ -1,17 +1,26 @@
+'use client';
+
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { 
-  faChartLine, 
-  faChartBar, 
-  faMoneyBill, 
-  faBox, 
-  faUsers, 
-  faShoppingCart, 
-  faCog, 
+import { signOut } from 'next-auth/react'
+import {
+  faChartLine,
+  faChartBar,
+  faMoneyBill,
+  faBox,
+  faUsers,
+  faShoppingCart,
+  faCog,
   faSignOutAlt
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function Sidebar() {
- 
+ const handleLogout = () => {
+     signOut({ 
+       callbackUrl: '/login',
+       redirect: true
+     });
+   };
+
   const menuItems = [
     { name: 'Overview', icon: faChartLine },
     { name: 'Analytics', icon: faChartBar },
@@ -43,17 +52,17 @@ export default function Sidebar() {
                 }`}
               >
                 <FontAwesomeIcon icon={item.icon} className="w-5 h-5 mr-3" />
-                <span className="font-semi-bold">{item.name}</span>
+                <span className="font-semibold">{item.name}</span>
               </a>
             </li>
           ))}
         </ul>
         
         <div className="mt-auto pt-4 border-t border-gray-200 dark:border-gray-700">
-          <a href="#" className="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-xl transition-all duration-200 dark:text-gray-300 dark:hover:bg-gray-700">
+          <button onClick={handleLogout} className="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-xl transition-all duration-200 dark:text-gray-300 dark:hover:bg-gray-700 w-full text-left">
             <FontAwesomeIcon icon={faSignOutAlt} className="w-5 h-5 mr-3" />
             <span className="font-medium">Logout</span>
-          </a>
+          </button>
         </div>
       </nav>
   );
