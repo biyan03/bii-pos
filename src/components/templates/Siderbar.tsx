@@ -32,7 +32,7 @@ export default function Sidebar() {
   ];
 
   return (
-    <nav className="w-64 bg-white shadow-xl rounded-r-2xl p-4 flex flex-col dark:bg-gray-800 dark:shadow-gray-900">
+    <nav className="w-64 h-screen bg-white shadow-xl p-4 flex flex-col dark:bg-gray-800 dark:shadow-gray-900 border-r border-gray-200 dark:border-gray-700">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
             Bii POS
@@ -48,7 +48,7 @@ export default function Sidebar() {
                 className={`flex items-center p-3 rounded-xl transition-all duration-200 ${
                   index === 0 
                     ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
-                    : 'text-gray-300 hover:bg-gray-100 dark:text-gray-30 dark:hover:bg-gray-700'
+                    : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
                 }`}
               >
                 <FontAwesomeIcon icon={item.icon} className="w-5 h-5 mr-3" />

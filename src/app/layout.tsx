@@ -28,9 +28,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="h-full">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased h-full bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300`}
       >
         <Providers>
           {children}
@@ -44,8 +44,8 @@ export default function RootLayout({
           pauseOnFocusLoss
           draggable
           pauseOnHover
-          toastClassName="rounded-lg bg-gray-900 text-white shadow-lg px-4 py-3"
-          progressClassName="bg-white"
+          toastClassName="rounded-lg bg-gray-900 dark:bg-gray-800 text-white shadow-lg px-4 py-3"
+          progressClassName="bg-white dark:bg-gray-200"
         />
       </body>
     </html>
