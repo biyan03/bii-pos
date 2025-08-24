@@ -118,9 +118,6 @@ export default function Sidebar() {
                     {(!isDesktop || !isMinimized) && (
                       <div className="flex-1">
                         <span className="font-semibold">{item.name}</span>
-                        {item.description && (
-                          <p className="text-xs opacity-75 mt-0.5 truncate">{item.description}</p>
-                        )}
                       </div>
                     )}
                     
@@ -128,9 +125,6 @@ export default function Sidebar() {
                     {isDesktop && isMinimized && (
                       <div className="absolute left-full ml-2 px-3 py-2 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
                         <div className="font-semibold">{item.name}</div>
-                        {item.description && (
-                          <div className="text-xs opacity-80">{item.description}</div>
-                        )}
                       </div>
                     )}
                   </button>
