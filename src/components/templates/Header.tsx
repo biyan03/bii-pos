@@ -1,19 +1,45 @@
-import { getServerSession } from 'next-auth'
-import { authOptions } from '../../app/api/auth/[...nextauth]/route'
+'use client';
+
+import { useSession } from 'next-auth/react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import ThemeToggle from '../ThemeToggle'
+import { useSidebar } from '@/contexts/SidebarContext'
 import {
-    faBell
+    faBell,
+    faBars
 } from '@fortawesome/free-solid-svg-icons'
 
-export default async function Header() {
-    const session = await getServerSession(authOptions);
+export default function Header() {
+    const { data: session } = useSession();
+    const { toggleSidebar, isMobile, isTablet, isDesktop } = useSidebar();
 
     // Handle case where there's no session
     if (!session) {
         return (
             <header className="bg-white py-4 px-6 flex items-center justify-between dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-                <div className="flex items-center">
+                <div className="flex items-center space-x-4">
+                    {/* Hamburger Menu Button for Mobile and Tablet */}
+                    {(isMobile || isTablet) && (
+                        <button
+                            onClick={toggleSidebar}
+                            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200"
+                            aria-label="Toggle sidebar"
+                        >
+                            <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                        </button>
+                    )}
+                    
+                    {/* Sidebar Toggle for Desktop */}
+                    {isDesktop && (
+                        <button
+                            onClick={toggleSidebar}
+                            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200"
+                            aria-label="Toggle sidebar"
+                        >
+                            <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                        </button>
+                    )}
+                    
                     <div className="hidden md:block">
                         <h1 className="text-xl font-semibold text-gray-800 dark:text-white">Dashboard</h1>
                     </div>
@@ -31,7 +57,29 @@ export default async function Header() {
 
     return (
         <header className="bg-white py-4 px-6 flex items-center justify-between dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-            <div className="flex items-center">
+            <div className="flex items-center space-x-4">
+                {/* Hamburger Menu Button for Mobile and Tablet */}
+                {(isMobile || isTablet) && (
+                    <button
+                        onClick={toggleSidebar}
+                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200"
+                        aria-label="Toggle sidebar"
+                    >
+                        <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                    </button>
+                )}
+                
+                {/* Sidebar Toggle for Desktop */}
+                {isDesktop && (
+                    <button
+                        onClick={toggleSidebar}
+                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200"
+                        aria-label="Toggle sidebar"
+                    >
+                        <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                    </button>
+                )}
+                
                 <div className="hidden md:block">
                     <h1 className="text-xl font-semibold text-gray-800 dark:text-white">Dashboard</h1>
                 </div>

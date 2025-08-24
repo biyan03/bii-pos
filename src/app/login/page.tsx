@@ -41,9 +41,10 @@ export default function LoginPage() {
 
       router.push("/dashboard");
     } catch (err) {
+      setLoading(false);
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
 

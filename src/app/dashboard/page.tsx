@@ -20,6 +20,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import Header from '@/components/templates/Header'
 import Sidebar from '@/components/templates/Siderbar'
+import { SidebarProvider } from '@/contexts/SidebarContext'
+import NoSSR from '@/components/NoSSR'
 
 export default async function DashboardPage() {
  const session = await getServerSession(authOptions);
@@ -33,7 +35,7 @@ export default async function DashboardPage() {
     { 
       title: 'Today\'s Sales', 
       value: '$2,847', 
-      change: '+15.3%', 
+      change: '+14.3%', 
       trend: 'up',
       icon: faDollarSign, 
       color: 'from-emerald-500 to-green-600',
@@ -97,18 +99,25 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="h-screen bg-white dark:bg-gray-900 flex overflow-hidden">
-      {/* Sidebar */}
-      <Sidebar />
+    <SidebarProvider>
+      <div className="h-screen bg-white dark:bg-gray-900 flex overflow-hidden">
+        {/* Sidebar */}
+        <Sidebar />
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <Header />
+        {/* Main Content */}
+        <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+          {/* Header */}
+          <NoSSR fallback={
+            <header className="bg-white py-4 px-6 flex items-center justify-between dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+              <div className="h-8"></div>
+            </header>
+          }>
+            <Header />
+          </NoSSR>
 
-        {/* Content Area - Scrollable */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin smooth-scroll">
-          <div className="p-4 md:p-6">
+          {/* Content Area - Scrollable */}
+          <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin smooth-scroll">
+            <div className="p-4 md:p-6">
           {/* Welcome Section with Quick Actions */}
           <div className="mb-8">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
@@ -320,5 +329,6 @@ export default async function DashboardPage() {
         </div>
       </main>
     </div>
+    </SidebarProvider>
   );
 }
