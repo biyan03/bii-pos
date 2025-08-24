@@ -1,24 +1,20 @@
 'use client';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { signOut } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useSidebar } from '@/contexts/SidebarContext'
+import { getMenuItemsForRole, getRoleDisplayName, getRoleColor } from '@/utils/roleBasedMenu'
 import {
-  faChartLine,
-  faChartBar,
-  faMoneyBill,
-  faBox,
-  faUsers,
-  faShoppingCart,
-  faCog,
   faSignOutAlt,
   faTimes,
-  faStore
+  faUserCircle,
+  faShieldAlt
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function Sidebar() {
   const { isSidebarOpen, isMinimized, closeSidebar, isMobile, isTablet, isDesktop } = useSidebar();
+  const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
   
@@ -39,16 +35,9 @@ export default function Sidebar() {
     }
   };
 
-  const menuItems = [
-    { name: 'Overview', icon: faChartLine, path: '/dashboard' },
-    { name: 'Analytics', icon: faChartBar, path: '/analytics' },
-    { name: 'Finance', icon: faMoneyBill, path: '/finance' },
-    { name: 'Store', icon: faStore, path: '/store' },
-    { name: 'Products', icon: faBox, path: '/products' },
-    { name: 'Customers', icon: faUsers, path: '/customers' },
-    { name: 'Orders', icon: faShoppingCart, path: '/orders' },
-    { name: 'Settings', icon: faCog, path: '/settings' },
-  ];
+  // Get menu items based on user role
+  const userRole = session?.user?.role || 'CASHIER';
+  const menuItems = getMenuItemsForRole(userRole);
 
   return (
     <>
@@ -75,7 +64,7 @@ export default function Sidebar() {
               : '-translate-x-full'
         }
       `}>
-        <div className={`${isDesktop && isMinimized ? 'mb-4' : 'mb-8'}`}>
+        <div className={`${isDesktop && isMinimized ? 'mb-4' : 'mb-6'} flex-shrink-0`}>
           <div className="flex items-center justify-between">
             {(!isDesktop || !isMinimized) && (
               <div>
@@ -106,40 +95,53 @@ export default function Sidebar() {
               </button>
             )}
           </div>
+          
         </div>
         
-        <ul className="space-y-2 flex-grow">
-          {menuItems.map((item, index) => {
-            const isActive = pathname === item.path;
-            return (
-              <li key={index}>
-                <button 
-                  onClick={() => handleMenuItemClick(item.path)}
-                  className={`cursor-pointer flex items-center ${isDesktop && isMinimized ? 'justify-center p-3' : 'p-3'} rounded-xl transition-all duration-200 w-full text-left ${
-                    isActive 
-                      ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
-                      : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                  } group relative`}
-                  title={isDesktop && isMinimized ? item.name : ''}
-                >
-                  <FontAwesomeIcon icon={item.icon} className={`w-5 h-5 ${isDesktop && isMinimized ? '' : 'mr-3'}`} />
-                  {(!isDesktop || !isMinimized) && (
-                    <span className="font-semibold">{item.name}</span>
-                  )}
-                  
-                  {/* Tooltip for minimized state */}
-                  {isDesktop && isMinimized && (
-                    <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                      {item.name}
-                    </div>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {/* Scrollable Menu Container */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin smooth-scroll min-h-0">
+          <ul className="space-y-2 py-2">
+            {menuItems.map((item, index) => {
+              const isActive = pathname === item.path;
+              return (
+                <li key={index}>
+                  <button 
+                    onClick={() => handleMenuItemClick(item.path)}
+                    className={`cursor-pointer flex items-center ${isDesktop && isMinimized ? 'justify-center p-3' : 'p-3'} rounded-xl transition-all duration-200 w-full text-left ${
+                      isActive 
+                        ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
+                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+                    } group relative`}
+                    title={isDesktop && isMinimized ? `${item.name} - ${item.description}` : ''}
+                  >
+                    <FontAwesomeIcon icon={item.icon} className={`w-5 h-5 ${isDesktop && isMinimized ? '' : 'mr-3'}`} />
+                    {(!isDesktop || !isMinimized) && (
+                      <div className="flex-1">
+                        <span className="font-semibold">{item.name}</span>
+                        {item.description && (
+                          <p className="text-xs opacity-75 mt-0.5 truncate">{item.description}</p>
+                        )}
+                      </div>
+                    )}
+                    
+                    {/* Tooltip for minimized state */}
+                    {isDesktop && isMinimized && (
+                      <div className="absolute left-full ml-2 px-3 py-2 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                        <div className="font-semibold">{item.name}</div>
+                        {item.description && (
+                          <div className="text-xs opacity-80">{item.description}</div>
+                        )}
+                      </div>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
         
-        <div className="mt-auto pt-4 border-t border-gray-200 dark:border-gray-700">
+        {/* Fixed Logout Section */}
+        <div className="flex-shrink-0 pt-4 border-t border-gray-200 dark:border-gray-700">
           <button 
             onClick={() => {
               handleLogout();

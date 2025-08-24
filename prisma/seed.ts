@@ -32,6 +32,20 @@ async function main() {
     },
   })
 
+  // Create default cashier user
+  const cashier = await prisma.user.upsert({
+    where: { email: 'cashier@biipos.com' },
+    update: {},
+    create: {
+      email: 'cashier@biipos.com',
+      name: 'Store Cashier',
+      password: hashPassword('cashier123'),
+      role: 'CASHIER',
+      gender: 2,
+      dob: new Date('1995-05-15'),
+    },
+  })
+
   // Create default store
   const store = await prisma.store.upsert({
     where: { id: 'default-store' },
@@ -56,6 +70,22 @@ async function main() {
       userId: storeOwner.id,
       storeId: store.id,
       role: 'OWNER',
+    },
+  })
+
+  // Link cashier to store with CASHIER role
+  await prisma.userStore.upsert({
+    where: {
+      userId_storeId: {
+        userId: cashier.id,
+        storeId: store.id,
+      }
+    },
+    update: {},
+    create: {
+      userId: cashier.id,
+      storeId: store.id,
+      role: 'CASHIER',
     },
   })
 
