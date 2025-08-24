@@ -54,9 +54,10 @@ export type TransactionDetail = $Result.DefaultSelection<Prisma.$TransactionDeta
  */
 export namespace $Enums {
   export const GlobalRole: {
-  SUPER_ADMIN: 'SUPER_ADMIN',
+  SUPERADMIN: 'SUPERADMIN',
   SUPPORT: 'SUPPORT',
-  USER: 'USER'
+  OWNER: 'OWNER',
+  CASHIER: 'CASHIER'
 };
 
 export type GlobalRole = (typeof GlobalRole)[keyof typeof GlobalRole]

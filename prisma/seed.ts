@@ -5,7 +5,7 @@ const prisma = new PrismaClient()
 
 async function main() {
   // Create default super admin user
-  const superAdmin = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: { email: 'admin@biipos.com' },
     update: {},
     create: {
@@ -26,7 +26,7 @@ async function main() {
       email: 'owner@biipos.com',
       name: 'Store Owner',
       password: hashPassword('owner123'),
-      role: 'CASHIER',
+      role: 'OWNER',
       gender: 1,
       dob: new Date('1990-01-01'),
     },

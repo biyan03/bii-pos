@@ -237,9 +237,10 @@ exports.Prisma.TransactionDetailOrderByRelevanceFieldEnum = {
   productId: 'productId'
 };
 exports.GlobalRole = exports.$Enums.GlobalRole = {
-  SUPER_ADMIN: 'SUPER_ADMIN',
+  SUPERADMIN: 'SUPERADMIN',
   SUPPORT: 'SUPPORT',
-  USER: 'USER'
+  OWNER: 'OWNER',
+  CASHIER: 'CASHIER'
 };
 
 exports.Role = exports.$Enums.Role = {
