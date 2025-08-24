@@ -6,12 +6,14 @@ import ThemeToggle from '../ThemeToggle'
 import { useSidebar } from '@/contexts/SidebarContext'
 import {
     faBell,
-    faBars
+    faBars,
+    faChevronLeft,
+    faChevronRight
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function Header() {
     const { data: session } = useSession();
-    const { toggleSidebar, isMobile, isTablet, isDesktop } = useSidebar();
+    const { toggleSidebar, isMobile, isTablet, isDesktop, isSidebarOpen, isMinimized } = useSidebar();
 
     // Handle case where there's no session
     if (!session) {
@@ -34,9 +36,17 @@ export default function Header() {
                         <button
                             onClick={toggleSidebar}
                             className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200"
-                            aria-label="Toggle sidebar"
+                            aria-label={isSidebarOpen ? (isMinimized ? 'Expand sidebar' : 'Minimize sidebar') : 'Open sidebar'}
                         >
-                            <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                            {isSidebarOpen ? (
+                                isMinimized ? (
+                                    <FontAwesomeIcon icon={faChevronRight} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                                ) : (
+                                    <FontAwesomeIcon icon={faChevronLeft} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                                )
+                            ) : (
+                                <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                            )}
                         </button>
                     )}
                     
@@ -74,9 +84,17 @@ export default function Header() {
                     <button
                         onClick={toggleSidebar}
                         className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200"
-                        aria-label="Toggle sidebar"
+                        aria-label={isSidebarOpen ? (isMinimized ? 'Expand sidebar' : 'Minimize sidebar') : 'Open sidebar'}
                     >
-                        <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                        {isSidebarOpen ? (
+                            isMinimized ? (
+                                <FontAwesomeIcon icon={faChevronRight} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                            ) : (
+                                <FontAwesomeIcon icon={faChevronLeft} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                            )
+                        ) : (
+                            <FontAwesomeIcon icon={faBars} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                        )}
                     </button>
                 )}
                 

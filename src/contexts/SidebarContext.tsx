@@ -4,7 +4,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 interface SidebarContextType {
   isSidebarOpen: boolean;
+  isMinimized: boolean;
   toggleSidebar: () => void;
+  toggleMinimize: () => void;
   closeSidebar: () => void;
   openSidebar: () => void;
   isMobile: boolean;
@@ -16,6 +18,7 @@ const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -45,14 +48,47 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
 
-  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
-  const closeSidebar = () => setIsSidebarOpen(false);
-  const openSidebar = () => setIsSidebarOpen(true);
+  const toggleSidebar = () => {
+    if (isDesktop) {
+      // On desktop, toggle between minimized and full sidebar
+      if (isSidebarOpen) {
+        if (isMinimized) {
+          setIsMinimized(false); // Expand to full
+        } else {
+          setIsMinimized(true); // Minimize to icons only
+        }
+      } else {
+        setIsSidebarOpen(true); // Open sidebar
+        setIsMinimized(false); // Open in full mode
+      }
+    } else {
+      // On mobile/tablet, simple open/close
+      setIsSidebarOpen(!isSidebarOpen);
+    }
+  };
+  
+  const toggleMinimize = () => {
+    if (isDesktop && isSidebarOpen) {
+      setIsMinimized(!isMinimized);
+    }
+  };
+  
+  const closeSidebar = () => {
+    setIsSidebarOpen(false);
+    setIsMinimized(false);
+  };
+  
+  const openSidebar = () => {
+    setIsSidebarOpen(true);
+    setIsMinimized(false);
+  };
 
   return (
     <SidebarContext.Provider value={{
       isSidebarOpen,
+      isMinimized,
       toggleSidebar,
+      toggleMinimize,
       closeSidebar,
       openSidebar,
       isMobile,
