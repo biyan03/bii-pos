@@ -24,7 +24,7 @@ model User {
   name  String
   email String  @unique
   password String
-  role  GlobalRole   @default(USER)
+  role  GlobalRole   @default(CASHIER)
   gender Int
   dob DateTime 
   userStores UserStore[]
@@ -35,9 +35,10 @@ model User {
 }
 
 enum GlobalRole {
-  SUPER_ADMIN
+  SUPERADMIN
   SUPPORT
-  USER
+  OWNER
+  CASHIER
 }
 
 model Store {
