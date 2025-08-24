@@ -21,6 +21,7 @@ import {
 import Header from '@/components/templates/Header'
 import Sidebar from '@/components/templates/Siderbar'
 import { SidebarProvider } from '@/contexts/SidebarContext'
+import { NotificationProvider } from '@/contexts/NotificationContext'
 import NoSSR from '@/components/NoSSR'
 
 export default async function DashboardPage() {
@@ -100,20 +101,21 @@ export default async function DashboardPage() {
 
   return (
     <SidebarProvider>
-      <div className="h-screen bg-white dark:bg-gray-900 flex overflow-hidden">
-        {/* Sidebar */}
-        <Sidebar />
+      <NotificationProvider>
+        <div className="h-screen bg-white dark:bg-gray-900 flex overflow-hidden">
+          {/* Sidebar */}
+          <Sidebar />
 
-        {/* Main Content */}
-        <main className="flex-1 flex flex-col overflow-hidden min-w-0">
-          {/* Header */}
-          <NoSSR fallback={
-            <header className="bg-white py-4 px-6 flex items-center justify-between dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-              <div className="h-8"></div>
-            </header>
-          }>
-            <Header />
-          </NoSSR>
+          {/* Main Content */}
+          <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+            {/* Header */}
+            <NoSSR fallback={
+              <header className="bg-white py-4 px-6 flex items-center justify-between dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                <div className="h-8"></div>
+              </header>
+            }>
+              <Header />
+            </NoSSR>
 
           {/* Content Area - Scrollable */}
           <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin smooth-scroll">
@@ -329,6 +331,7 @@ export default async function DashboardPage() {
         </div>
       </main>
     </div>
+    </NotificationProvider>
     </SidebarProvider>
   );
 }

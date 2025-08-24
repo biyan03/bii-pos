@@ -135,7 +135,7 @@ export default function Sidebar() {
               handleLogout();
               if (isMobile || isTablet) closeSidebar();
             }} 
-            className={`flex items-center ${isDesktop && isMinimized ? 'justify-center p-3' : 'p-3'} text-gray-700 hover:bg-gray-100 rounded-xl transition-all duration-200 dark:text-gray-300 dark:hover:bg-gray-700 w-full text-left group relative`}
+            className={`flex items-center ${isDesktop && isMinimized ? 'justify-center p-3' : 'p-3'} text-gray-700 hover:bg-gray-100 rounded-xl transition-all duration-200 dark:text-gray-300 dark:hover:bg-gray-700 w-full text-left group relative cursor-pointer`}
             title={isDesktop && isMinimized ? 'Logout' : ''}
           >
             <FontAwesomeIcon icon={faSignOutAlt} className={`w-5 h-5 ${isDesktop && isMinimized ? '' : 'mr-3'}`} />
@@ -145,7 +145,7 @@ export default function Sidebar() {
             
             {/* Tooltip for minimized state */}
             {isDesktop && isMinimized && (
-              <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+              <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 cursor-pointer">
                 Logout
               </div>
             )}

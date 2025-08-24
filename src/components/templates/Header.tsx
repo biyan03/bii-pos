@@ -4,6 +4,8 @@ import { useSession } from 'next-auth/react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import ThemeToggle from '../ThemeToggle'
 import { useSidebar } from '@/contexts/SidebarContext'
+import { useNotification } from '@/contexts/NotificationContext'
+import Notification from '../templates/Notification'
 import {
     faBell,
     faBars,
@@ -14,6 +16,7 @@ import {
 export default function Header() {
     const { data: session } = useSession();
     const { toggleSidebar, isMobile, isTablet, isDesktop, isSidebarOpen, isMinimized } = useSidebar();
+    const { toggleNotification, unreadCount } = useNotification();
 
     // Handle case where there's no session
     if (!session) {
@@ -56,9 +59,20 @@ export default function Header() {
                 </div>
                 <div className="flex items-center space-x-4">
                     <ThemeToggle />
-                    <button className="p-2 hover:bg-gray-100 rounded-full transition-all duration-200 relative dark:hover:bg-gray-700">
+                    <button 
+                        onClick={toggleNotification}
+                        className="p-2 hover:bg-gray-100 rounded-full transition-all duration-200 relative dark:hover:bg-gray-700"
+                        aria-label="Toggle notifications"
+                    >
                         <FontAwesomeIcon icon={faBell} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-                        <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                        {unreadCount > 0 && (
+                            <>
+                                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center px-1">
+                                    {unreadCount > 9 ? '9+' : unreadCount}
+                                </span>
+                            </>
+                        )}
                     </button>
                 </div>
             </header>
@@ -66,6 +80,7 @@ export default function Header() {
     }
 
     return (
+        <>
         <header className="bg-white py-4 px-6 flex items-center justify-between dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center space-x-4">
                 {/* Hamburger Menu Button for Mobile and Tablet */}
@@ -105,9 +120,20 @@ export default function Header() {
             
             <div className="flex items-center space-x-4">
                 <ThemeToggle />
-                <button className="p-2 hover:bg-gray-100 rounded-full transition-all duration-200 relative dark:hover:bg-gray-700">
+                <button 
+                    onClick={toggleNotification}
+                    className="p-2 hover:bg-gray-100 rounded-full transition-all duration-200 relative dark:hover:bg-gray-700"
+                    aria-label="Toggle notifications"
+                >
                     <FontAwesomeIcon icon={faBell} className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-                    <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    {unreadCount > 0 && (
+                        <>
+                            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center px-1">
+                                {unreadCount > 9 ? '9+' : unreadCount}
+                            </span>
+                        </>
+                    )}
                 </button>
                 <div className="flex items-center">
                     <div className="w-9 h-9 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-sm">
@@ -120,5 +146,7 @@ export default function Header() {
                 </div>
             </div>
         </header>
+        <Notification />
+        </>
     );
 }
