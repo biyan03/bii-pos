@@ -1,4 +1,5 @@
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
   faChartLine,
   faChartBar,
@@ -16,21 +17,569 @@ import {
   faBuilding,
   faWarehouse,
   faFileAlt,
-  faClipboardList,
-  faTags,
   faShieldAlt,
   faChartPie,
   faBell,
   faCalendarAlt,
   faHeadset,
   faCogs,
-  faLock,
-  faKey
+  faKey,
+  faFolder,
+  faList,
+  faEdit,
+  faEye,
+  faPlus,
+  faHistory,
+  faCheckCircle,
+  faExclamationTriangle
 } from '@fortawesome/free-solid-svg-icons';
 
 // Define GlobalRole type to match Prisma schema
 export type GlobalRole = 'SUPERADMIN' | 'SUPPORT' | 'OWNER' | 'CASHIER';
 
+export interface HierarchicalMenuItem {
+  id: string;
+  name: string;
+  icon: IconDefinition;
+  path?: string; // Optional for parent items
+  roles: GlobalRole[];
+  description?: string;
+  children?: HierarchicalMenuItem[];
+  level: 1 | 2 | 3; // Supports up to 3 levels
+  parentId?: string;
+}
+
+// Define hierarchical menu items with 3-level structure
+export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
+  // Level 1: Dashboard - Available to all roles
+  {
+    id: 'dashboard',
+    name: 'Dashboard',
+    icon: faChartLine,
+    path: '/dashboard',
+    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+    description: 'Main overview and analytics',
+    level: 1
+  },
+  
+  // Level 1: System Administration (SUPERADMIN only)
+  {
+    id: 'system-admin',
+    name: 'System Administration',
+    icon: faUserShield,
+    roles: ['SUPERADMIN'],
+    description: 'System-wide administration',
+    level: 1,
+    children: [
+      {
+        id: 'user-management',
+        name: 'User Management',
+        icon: faUsers,
+        roles: ['SUPERADMIN'],
+        description: 'Manage system users',
+        level: 2,
+        parentId: 'system-admin',
+        children: [
+          {
+            id: 'user-list',
+            name: 'User List',
+            icon: faList,
+            path: '/admin/users',
+            roles: ['SUPERADMIN'],
+            description: 'View all users',
+            level: 3,
+            parentId: 'user-management'
+          },
+          {
+            id: 'user-create',
+            name: 'Create User',
+            icon: faPlus,
+            path: '/admin/users/create',
+            roles: ['SUPERADMIN'],
+            description: 'Add new user',
+            level: 3,
+            parentId: 'user-management'
+          },
+          {
+            id: 'user-roles',
+            name: 'Role Management',
+            icon: faShieldAlt,
+            path: '/admin/users/roles',
+            roles: ['SUPERADMIN'],
+            description: 'Manage user roles',
+            level: 3,
+            parentId: 'user-management'
+          }
+        ]
+      },
+      {
+        id: 'store-management',
+        name: 'Store Management',
+        icon: faBuilding,
+        roles: ['SUPERADMIN'],
+        description: 'Manage all stores',
+        level: 2,
+        parentId: 'system-admin',
+        children: [
+          {
+            id: 'store-list',
+            name: 'Store List',
+            icon: faList,
+            path: '/admin/stores',
+            roles: ['SUPERADMIN'],
+            description: 'View all stores',
+            level: 3,
+            parentId: 'store-management'
+          },
+          {
+            id: 'store-create',
+            name: 'Create Store',
+            icon: faPlus,
+            path: '/admin/stores/create',
+            roles: ['SUPERADMIN'],
+            description: 'Add new store',
+            level: 3,
+            parentId: 'store-management'
+          },
+          {
+            id: 'store-settings',
+            name: 'Global Settings',
+            icon: faCogs,
+            path: '/admin/stores/settings',
+            roles: ['SUPERADMIN'],
+            description: 'Global store settings',
+            level: 3,
+            parentId: 'store-management'
+          }
+        ]
+      },
+      {
+        id: 'system-reports',
+        name: 'System Reports',
+        icon: faFileAlt,
+        roles: ['SUPERADMIN'],
+        description: 'System-wide reports',
+        level: 2,
+        parentId: 'system-admin',
+        children: [
+          {
+            id: 'analytics-reports',
+            name: 'Analytics Reports',
+            icon: faChartPie,
+            path: '/admin/reports/analytics',
+            roles: ['SUPERADMIN'],
+            description: 'System analytics',
+            level: 3,
+            parentId: 'system-reports'
+          },
+          {
+            id: 'audit-logs',
+            name: 'Audit Logs',
+            icon: faHistory,
+            path: '/admin/reports/audit',
+            roles: ['SUPERADMIN'],
+            description: 'System audit trails',
+            level: 3,
+            parentId: 'system-reports'
+          },
+          {
+            id: 'security-reports',
+            name: 'Security Reports',
+            icon: faShieldAlt,
+            path: '/admin/reports/security',
+            roles: ['SUPERADMIN'],
+            description: 'Security analysis',
+            level: 3,
+            parentId: 'system-reports'
+          }
+        ]
+      },
+      {
+        id: 'system-config',
+        name: 'System Configuration',
+        icon: faCogs,
+        roles: ['SUPERADMIN'],
+        description: 'System settings',
+        level: 2,
+        parentId: 'system-admin',
+        children: [
+          {
+            id: 'api-keys',
+            name: 'API Keys',
+            icon: faKey,
+            path: '/admin/config/api-keys',
+            roles: ['SUPERADMIN'],
+            description: 'Manage API keys',
+            level: 3,
+            parentId: 'system-config'
+          },
+          {
+            id: 'notifications',
+            name: 'Notifications',
+            icon: faBell,
+            path: '/admin/config/notifications',
+            roles: ['SUPERADMIN'],
+            description: 'Notification settings',
+            level: 3,
+            parentId: 'system-config'
+          },
+          {
+            id: 'support-center',
+            name: 'Support Center',
+            icon: faHeadset,
+            path: '/admin/config/support',
+            roles: ['SUPERADMIN'],
+            description: 'Support configuration',
+            level: 3,
+            parentId: 'system-config'
+          }
+        ]
+      }
+    ]
+  },
+  
+  // Level 1: Store Operations (OWNER & SUPERADMIN)
+  {
+    id: 'store-operations',
+    name: 'Store Operations',
+    icon: faStore,
+    roles: ['SUPERADMIN', 'OWNER'],
+    description: 'Store management and operations',
+    level: 1,
+    children: [
+      {
+        id: 'store-info',
+        name: 'Store Information',
+        icon: faBuilding,
+        path: '/store',
+        roles: ['SUPERADMIN', 'OWNER'],
+        description: 'Store details and settings',
+        level: 2,
+        parentId: 'store-operations'
+      },
+      {
+        id: 'inventory',
+        name: 'Inventory Management',
+        icon: faWarehouse,
+        roles: ['SUPERADMIN', 'OWNER'],
+        description: 'Manage inventory and stock',
+        level: 2,
+        parentId: 'store-operations',
+        children: [
+          {
+            id: 'inventory-overview',
+            name: 'Inventory Overview',
+            icon: faEye,
+            path: '/inventory',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'View inventory status',
+            level: 3,
+            parentId: 'inventory'
+          },
+          {
+            id: 'inventory-adjustments',
+            name: 'Stock Adjustments',
+            icon: faEdit,
+            path: '/inventory/adjustments',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Adjust stock levels',
+            level: 3,
+            parentId: 'inventory'
+          },
+          {
+            id: 'inventory-alerts',
+            name: 'Low Stock Alerts',
+            icon: faExclamationTriangle,
+            path: '/inventory/alerts',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Manage stock alerts',
+            level: 3,
+            parentId: 'inventory'
+          }
+        ]
+      },
+      {
+        id: 'products',
+        name: 'Product Management',
+        icon: faBox,
+        roles: ['SUPERADMIN', 'OWNER'],
+        description: 'Manage products and categories',
+        level: 2,
+        parentId: 'store-operations',
+        children: [
+          {
+            id: 'product-list',
+            name: 'Product List',
+            icon: faList,
+            path: '/products',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'View all products',
+            level: 3,
+            parentId: 'products'
+          },
+          {
+            id: 'product-categories',
+            name: 'Categories',
+            icon: faFolder,
+            path: '/products/categories',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Manage categories',
+            level: 3,
+            parentId: 'products'
+          },
+          {
+            id: 'product-create',
+            name: 'Add Product',
+            icon: faPlus,
+            path: '/products/create',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Add new product',
+            level: 3,
+            parentId: 'products'
+          }
+        ]
+      },
+      {
+        id: 'staff-management',
+        name: 'Staff Management',
+        icon: faUserCog,
+        roles: ['SUPERADMIN', 'OWNER'],
+        description: 'Manage store employees',
+        level: 2,
+        parentId: 'store-operations',
+        children: [
+          {
+            id: 'staff-list',
+            name: 'Staff List',
+            icon: faUsers,
+            path: '/staff',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'View all staff',
+            level: 3,
+            parentId: 'staff-management'
+          },
+          {
+            id: 'staff-schedule',
+            name: 'Scheduling',
+            icon: faCalendarAlt,
+            path: '/staff/schedule',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Manage schedules',
+            level: 3,
+            parentId: 'staff-management'
+          },
+          {
+            id: 'staff-performance',
+            name: 'Performance',
+            icon: faChartBar,
+            path: '/staff/performance',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Staff performance',
+            level: 3,
+            parentId: 'staff-management'
+          }
+        ]
+      }
+    ]
+  },
+  
+  // Level 1: Sales & Analytics (OWNER & SUPERADMIN)
+  {
+    id: 'sales-analytics',
+    name: 'Sales & Analytics',
+    icon: faChartBar,
+    roles: ['SUPERADMIN', 'OWNER'],
+    description: 'Sales data and analytics',
+    level: 1,
+    children: [
+      {
+        id: 'sales-overview',
+        name: 'Sales Overview',
+        icon: faChartLine,
+        path: '/analytics',
+        roles: ['SUPERADMIN', 'OWNER'],
+        description: 'Sales performance overview',
+        level: 2,
+        parentId: 'sales-analytics'
+      },
+      {
+        id: 'financial-reports',
+        name: 'Financial Reports',
+        icon: faMoneyBill,
+        roles: ['SUPERADMIN', 'OWNER'],
+        description: 'Financial analysis',
+        level: 2,
+        parentId: 'sales-analytics',
+        children: [
+          {
+            id: 'revenue-reports',
+            name: 'Revenue Reports',
+            icon: faChartPie,
+            path: '/finance/revenue',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Revenue analysis',
+            level: 3,
+            parentId: 'financial-reports'
+          },
+          {
+            id: 'profit-loss',
+            name: 'Profit & Loss',
+            icon: faFileAlt,
+            path: '/finance/profit-loss',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'P&L statements',
+            level: 3,
+            parentId: 'financial-reports'
+          },
+          {
+            id: 'tax-reports',
+            name: 'Tax Reports',
+            icon: faReceipt,
+            path: '/finance/tax',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Tax documentation',
+            level: 3,
+            parentId: 'financial-reports'
+          }
+        ]
+      },
+      {
+        id: 'customer-analytics',
+        name: 'Customer Analytics',
+        icon: faUsers,
+        roles: ['SUPERADMIN', 'OWNER'],
+        description: 'Customer insights',
+        level: 2,
+        parentId: 'sales-analytics',
+        children: [
+          {
+            id: 'customer-list',
+            name: 'Customer Database',
+            icon: faDatabase,
+            path: '/customers',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Customer information',
+            level: 3,
+            parentId: 'customer-analytics'
+          },
+          {
+            id: 'loyalty-program',
+            name: 'Loyalty Program',
+            icon: faCheckCircle,
+            path: '/customers/loyalty',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Customer loyalty',
+            level: 3,
+            parentId: 'customer-analytics'
+          },
+          {
+            id: 'customer-insights',
+            name: 'Customer Insights',
+            icon: faChartPie,
+            path: '/customers/insights',
+            roles: ['SUPERADMIN', 'OWNER'],
+            description: 'Customer behavior',
+            level: 3,
+            parentId: 'customer-analytics'
+          }
+        ]
+      }
+    ]
+  },
+  
+  // Level 1: Point of Sale (All roles)
+  {
+    id: 'point-of-sale',
+    name: 'Point of Sale',
+    icon: faCashRegister,
+    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+    description: 'Sales transactions',
+    level: 1,
+    children: [
+      {
+        id: 'pos-terminal',
+        name: 'POS Terminal',
+        icon: faCashRegister,
+        path: '/pos',
+        roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+        description: 'Process sales',
+        level: 2,
+        parentId: 'point-of-sale'
+      },
+      {
+        id: 'transactions',
+        name: 'Transactions',
+        icon: faReceipt,
+        roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+        description: 'Transaction history',
+        level: 2,
+        parentId: 'point-of-sale',
+        children: [
+          {
+            id: 'transaction-history',
+            name: 'Transaction History',
+            icon: faHistory,
+            path: '/transactions',
+            roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+            description: 'View transactions',
+            level: 3,
+            parentId: 'transactions'
+          },
+          {
+            id: 'daily-sales',
+            name: 'Daily Sales',
+            icon: faChartLine,
+            path: '/transactions/daily',
+            roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+            description: 'Daily sales summary',
+            level: 3,
+            parentId: 'transactions'
+          }
+        ]
+      },
+      {
+        id: 'orders',
+        name: 'Order Management',
+        icon: faShoppingCart,
+        path: '/orders',
+        roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+        description: 'Manage customer orders',
+        level: 2,
+        parentId: 'point-of-sale'
+      }
+    ]
+  },
+  
+  // Level 1: Settings (All roles)
+  {
+    id: 'settings',
+    name: 'Settings',
+    icon: faCog,
+    path: '/settings',
+    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+    description: 'Personal settings and preferences',
+    level: 1
+  }
+];
+// Utility function to filter hierarchical menu items based on user role
+export const getHierarchicalMenuItemsForRole = (userRole: GlobalRole): HierarchicalMenuItem[] => {
+  const filterItemsByRole = (items: HierarchicalMenuItem[]): HierarchicalMenuItem[] => {
+    return items
+      .filter(item => item.roles.includes(userRole))
+      .map(item => ({
+        ...item,
+        children: item.children ? filterItemsByRole(item.children) : undefined
+      }))
+      .filter(item => {
+        // Keep items that either have a path or have children
+        return item.path || (item.children && item.children.length > 0);
+      });
+  };
+  
+  return filterItemsByRole(hierarchicalMenuItems);
+};
+
+// Legacy support - keep the old flat structure for backward compatibility
 export interface MenuItem {
   name: string;
   icon: IconDefinition;
@@ -39,212 +588,36 @@ export interface MenuItem {
   description?: string;
 }
 
-// Define menu items with role-based access
-export const menuItems: MenuItem[] = [
-  // Dashboard - Available to all roles
-  {
-    name: 'Dashboard',
-    icon: faChartLine,
-    path: '/dashboard',
-    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-    description: 'Main overview and analytics'
-  },
+// Convert hierarchical menu to flat structure for backward compatibility
+export const getFlatMenuItemsForRole = (userRole: GlobalRole): MenuItem[] => {
+  const flattenItems = (items: HierarchicalMenuItem[]): MenuItem[] => {
+    const flattened: MenuItem[] = [];
+    
+    items.forEach(item => {
+      if (item.path && item.roles.includes(userRole)) {
+        flattened.push({
+          name: item.name,
+          icon: item.icon,
+          path: item.path,
+          roles: item.roles,
+          description: item.description
+        });
+      }
+      
+      if (item.children) {
+        flattened.push(...flattenItems(item.children));
+      }
+    });
+    
+    return flattened;
+  };
   
-  // SUPERADMIN specific menu items
-  {
-    name: 'System Admin',
-    icon: faUserShield,
-    path: '/admin',
-    roles: ['SUPERADMIN'],
-    description: 'System administration panel'
-  },
-  {
-    name: 'User Management',
-    icon: faUsers,
-    path: '/admin/users',
-    roles: ['SUPERADMIN'],
-    description: 'Manage all users in the system'
-  },
-  {
-    name: 'Store Management',
-    icon: faBuilding,
-    path: '/admin/stores',
-    roles: ['SUPERADMIN'],
-    description: 'Manage all stores'
-  },
-  {
-    name: 'System Analytics',
-    icon: faDatabase,
-    path: '/admin/analytics',
-    roles: ['SUPERADMIN'],
-    description: 'System-wide analytics and reports'
-  },
-  {
-    name: 'Security Center',
-    icon: faShieldAlt,
-    path: '/admin/security',
-    roles: ['SUPERADMIN'],
-    description: 'Security settings and audit logs'
-  },
-  {
-    name: 'System Reports',
-    icon: faFileAlt,
-    path: '/admin/reports',
-    roles: ['SUPERADMIN'],
-    description: 'Generate system-wide reports'
-  },
-  {
-    name: 'Notifications',
-    icon: faBell,
-    path: '/admin/notifications',
-    roles: ['SUPERADMIN'],
-    description: 'System notification management'
-  },
-  {
-    name: 'Support Center',
-    icon: faHeadset,
-    path: '/admin/support',
-    roles: ['SUPERADMIN'],
-    description: 'Customer support management'
-  },
-  {
-    name: 'System Config',
-    icon: faCogs,
-    path: '/admin/config',
-    roles: ['SUPERADMIN'],
-    description: 'Global system configuration'
-  },
-  {
-    name: 'Access Control',
-    icon: faLock,
-    path: '/admin/access',
-    roles: ['SUPERADMIN'],
-    description: 'Role and permission management'
-  },
-  {
-    name: 'API Keys',
-    icon: faKey,
-    path: '/admin/api-keys',
-    roles: ['SUPERADMIN'],
-    description: 'API key management'
-  },
-  
-  // OWNER specific menu items
-  {
-    name: 'Store Analytics',
-    icon: faChartBar,
-    path: '/analytics',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Store performance analytics'
-  },
-  {
-    name: 'Financial Reports',
-    icon: faMoneyBill,
-    path: '/finance',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Financial reports and revenue tracking'
-  },
-  {
-    name: 'Store Settings',
-    icon: faStore,
-    path: '/store',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Store information and configuration'
-  },
-  {
-    name: 'Inventory Management',
-    icon: faWarehouse,
-    path: '/inventory',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Manage store inventory and stock'
-  },
-  {
-    name: 'Product Management',
-    icon: faBox,
-    path: '/products',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Manage products and categories'
-  },
-  {
-    name: 'Staff Management',
-    icon: faUserCog,
-    path: '/staff',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Manage store employees'
-  },
-  {
-    name: 'Customer Management',
-    icon: faUsers,
-    path: '/customers',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Customer database and loyalty'
-  },
-  {
-    name: 'Promotions',
-    icon: faTags,
-    path: '/promotions',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Manage discounts and promotions'
-  },
-  {
-    name: 'Sales Reports',
-    icon: faChartPie,
-    path: '/reports/sales',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Detailed sales performance reports'
-  },
-  {
-    name: 'Task Management',
-    icon: faClipboardList,
-    path: '/tasks',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Manage store tasks and activities'
-  },
-  {
-    name: 'Schedule',
-    icon: faCalendarAlt,
-    path: '/schedule',
-    roles: ['SUPERADMIN', 'OWNER'],
-    description: 'Staff scheduling and shifts'
-  },
-  
-  // CASHIER and OWNER menu items
-  {
-    name: 'Point of Sale',
-    icon: faCashRegister,
-    path: '/pos',
-    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-    description: 'Process sales transactions'
-  },
-  {
-    name: 'Transactions',
-    icon: faReceipt,
-    path: '/transactions',
-    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-    description: 'View transaction history'
-  },
-  {
-    name: 'Orders',
-    icon: faShoppingCart,
-    path: '/orders',
-    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-    description: 'Manage customer orders'
-  },
-  
-  // Available to all roles
-  {
-    name: 'Settings',
-    icon: faCog,
-    path: '/settings',
-    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-    description: 'Personal settings and preferences'
-  }
-];
-
-// Utility function to filter menu items based on user role
-export const getMenuItemsForRole = (userRole: GlobalRole): MenuItem[] => {
-  return menuItems.filter(item => item.roles.includes(userRole));
+  return flattenItems(hierarchicalMenuItems);
 };
+
+// Keep backward compatibility
+export const getMenuItemsForRole = getFlatMenuItemsForRole;
+export const menuItems = getFlatMenuItemsForRole('SUPERADMIN'); // Default export
 
 // Utility function to check if user has access to a specific path
 export const hasAccessToPath = (userRole: GlobalRole, path: string): boolean => {

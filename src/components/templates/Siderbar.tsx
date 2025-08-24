@@ -3,13 +3,16 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { signOut, useSession } from 'next-auth/react'
 import { useRouter, usePathname } from 'next/navigation'
+import { useState, useMemo } from 'react'
 import { useSidebar } from '@/contexts/SidebarContext'
-import { getMenuItemsForRole, getRoleDisplayName, getRoleColor } from '@/utils/roleBasedMenu'
+import { getHierarchicalMenuItemsForRole, getRoleDisplayName, getRoleColor, HierarchicalMenuItem } from '@/utils/roleBasedMenu'
 import {
   faSignOutAlt,
   faTimes,
   faUserCircle,
-  faShieldAlt
+  faShieldAlt,
+  faChevronDown,
+  faChevronRight
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function Sidebar() {
@@ -17,6 +20,9 @@ export default function Sidebar() {
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
+  
+  // State for tracking which menu items are expanded
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   
   const handleLogout = () => {
      signOut({ 
@@ -35,9 +41,122 @@ export default function Sidebar() {
     }
   };
 
-  // Get menu items based on user role
+  const toggleExpanded = (itemId: string) => {
+    setExpandedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(itemId)) {
+        newSet.delete(itemId);
+      } else {
+        newSet.add(itemId);
+      }
+      return newSet;
+    });
+  };
+
+  // Get hierarchical menu items based on user role
   const userRole = session?.user?.role || 'CASHIER';
-  const menuItems = getMenuItemsForRole(userRole);
+  const hierarchicalMenuItems = useMemo(() => {
+    return getHierarchicalMenuItemsForRole(userRole);
+  }, [userRole]);
+
+  // Check if current path matches any item path for active state
+  const isActiveItem = (item: HierarchicalMenuItem): boolean => {
+    if (item.path === pathname) return true;
+    if (item.children) {
+      return item.children.some(child => isActiveItem(child));
+    }
+    return false;
+  };
+
+  // Recursive component for rendering menu items
+  const renderMenuItem = (item: HierarchicalMenuItem, depth: number = 0) => {
+    const isExpanded = expandedItems.has(item.id);
+    const isActive = isActiveItem(item);
+    const hasChildren = item.children && item.children.length > 0;
+    const paddingLeft = depth === 0 ? '' : depth === 1 ? 'pl-4' : 'pl-8';
+    
+    return (
+      <li key={item.id} className="relative">
+        {/* Parent/Item Button */}
+        <div
+          className={`flex items-center ${isDesktop && isMinimized ? 'justify-center p-2' : `p-2 ${paddingLeft}`} rounded-lg transition-all duration-200 cursor-pointer ${
+            isActive 
+              ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
+              : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+          } group relative`}
+          onClick={() => {
+            if (hasChildren && !isMinimized) {
+              toggleExpanded(item.id);
+            } else if (item.path) {
+              handleMenuItemClick(item.path);
+            }
+          }}
+          title={isDesktop && isMinimized ? `${item.name} - ${item.description}` : ''}
+        >
+          {/* Icon */}
+          <FontAwesomeIcon 
+            icon={item.icon} 
+            className={`w-4 h-4 ${isDesktop && isMinimized ? '' : 'mr-3'} flex-shrink-0`} 
+          />
+          
+          {/* Text content (hidden in minimized mode) */}
+          {(!isDesktop || !isMinimized) && (
+            <>
+              <div className="flex-1 min-w-0">
+                <span className={`font-medium text-sm ${depth > 0 ? 'text-xs' : ''}`}>
+                  {item.name}
+                </span>
+              </div>
+              
+              {/* Expand/Collapse icon for parent items */}
+              {hasChildren && (
+                <FontAwesomeIcon 
+                  icon={isExpanded ? faChevronDown : faChevronRight} 
+                  className="w-3 h-3 ml-2 transition-transform duration-200" 
+                />
+              )}
+              
+              {/* Direct navigation for items with paths */}
+              {item.path && hasChildren && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleMenuItemClick(item.path!);
+                  }}
+                  className="ml-2 px-2 py-1 text-xs bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 rounded transition-colors duration-200"
+                >
+                  View
+                </button>
+              )}
+            </>
+          )}
+          
+          {/* Tooltip for minimized state */}
+          {isDesktop && isMinimized && (
+            <div className="absolute left-full ml-2 px-3 py-2 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 max-w-xs">
+              <div className="font-semibold">{item.name}</div>
+              {hasChildren && (
+                <div className="text-xs opacity-60 mt-1">
+                  {item.children!.length} sub-items
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        
+        {/* Children (collapsible) */}
+        {hasChildren && (!isDesktop || !isMinimized) && (
+          <div className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            isExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+          }`}>
+            <ul className="mt-1 space-y-1">
+              {item.children!.map(child => renderMenuItem(child, depth + 1))}
+            </ul>
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
     <>
@@ -100,37 +219,8 @@ export default function Sidebar() {
         
         {/* Scrollable Menu Container */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin smooth-scroll min-h-0">
-          <ul className="space-y-2 py-2">
-            {menuItems.map((item, index) => {
-              const isActive = pathname === item.path;
-              return (
-                <li key={index}>
-                  <button 
-                    onClick={() => handleMenuItemClick(item.path)}
-                    className={`cursor-pointer flex items-center ${isDesktop && isMinimized ? 'justify-center p-3' : 'p-3'} rounded-xl transition-all duration-200 w-full text-left ${
-                      isActive 
-                        ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
-                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                    } group relative`}
-                    title={isDesktop && isMinimized ? `${item.name} - ${item.description}` : ''}
-                  >
-                    <FontAwesomeIcon icon={item.icon} className={`w-5 h-5 ${isDesktop && isMinimized ? '' : 'mr-3'}`} />
-                    {(!isDesktop || !isMinimized) && (
-                      <div className="flex-1">
-                        <span className="font-semibold">{item.name}</span>
-                      </div>
-                    )}
-                    
-                    {/* Tooltip for minimized state */}
-                    {isDesktop && isMinimized && (
-                      <div className="absolute left-full ml-2 px-3 py-2 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                        <div className="font-semibold">{item.name}</div>
-                      </div>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
+          <ul className="space-y-1 py-2">
+            {hierarchicalMenuItems.map(item => renderMenuItem(item))}
           </ul>
         </div>
         
