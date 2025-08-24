@@ -47,7 +47,7 @@ export default function Sidebar() {
       {/* Overlay for mobile and tablet */}
       {(isMobile || isTablet) && isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-40" 
+          className="fixed inset-0 bg-black/40 z-40" 
           onClick={closeSidebar}
         />
       )}
