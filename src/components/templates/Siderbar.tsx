@@ -2,6 +2,7 @@
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { signOut } from 'next-auth/react'
+import { useRouter, usePathname } from 'next/navigation'
 import { useSidebar } from '@/contexts/SidebarContext'
 import {
   faChartLine,
@@ -12,11 +13,14 @@ import {
   faShoppingCart,
   faCog,
   faSignOutAlt,
-  faTimes
+  faTimes,
+  faStore
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function Sidebar() {
   const { isSidebarOpen, isMinimized, closeSidebar, isMobile, isTablet, isDesktop } = useSidebar();
+  const router = useRouter();
+  const pathname = usePathname();
   
   const handleLogout = () => {
      signOut({ 
@@ -25,7 +29,10 @@ export default function Sidebar() {
      });
    };
 
-  const handleMenuItemClick = () => {
+  const handleMenuItemClick = (path: string) => {
+    // Navigate to the specified path
+    router.push(path);
+    
     // Close sidebar on mobile and tablet when menu item is clicked
     if (isMobile || isTablet) {
       closeSidebar();
@@ -33,13 +40,14 @@ export default function Sidebar() {
   };
 
   const menuItems = [
-    { name: 'Overview', icon: faChartLine },
-    { name: 'Analytics', icon: faChartBar },
-    { name: 'Finance', icon: faMoneyBill },
-    { name: 'Products', icon: faBox },
-    { name: 'Customers', icon: faUsers },
-    { name: 'Orders', icon: faShoppingCart },
-    { name: 'Settings', icon: faCog },
+    { name: 'Overview', icon: faChartLine, path: '/dashboard' },
+    { name: 'Analytics', icon: faChartBar, path: '/analytics' },
+    { name: 'Finance', icon: faMoneyBill, path: '/finance' },
+    { name: 'Store', icon: faStore, path: '/store' },
+    { name: 'Products', icon: faBox, path: '/products' },
+    { name: 'Customers', icon: faUsers, path: '/customers' },
+    { name: 'Orders', icon: faShoppingCart, path: '/orders' },
+    { name: 'Settings', icon: faCog, path: '/settings' },
   ];
 
   return (
@@ -101,32 +109,34 @@ export default function Sidebar() {
         </div>
         
         <ul className="space-y-2 flex-grow">
-          {menuItems.map((item, index) => (
-            <li key={index}>
-              <a 
-                href="#" 
-                onClick={handleMenuItemClick}
-                className={`flex items-center ${isDesktop && isMinimized ? 'justify-center p-3' : 'p-3'} rounded-xl transition-all duration-200 ${
-                  index === 0 
-                    ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
-                    : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                } group relative`}
-                title={isDesktop && isMinimized ? item.name : ''}
-              >
-                <FontAwesomeIcon icon={item.icon} className={`w-5 h-5 ${isDesktop && isMinimized ? '' : 'mr-3'}`} />
-                {(!isDesktop || !isMinimized) && (
-                  <span className="font-semibold">{item.name}</span>
-                )}
-                
-                {/* Tooltip for minimized state */}
-                {isDesktop && isMinimized && (
-                  <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                    {item.name}
-                  </div>
-                )}
-              </a>
-            </li>
-          ))}
+          {menuItems.map((item, index) => {
+            const isActive = pathname === item.path;
+            return (
+              <li key={index}>
+                <button 
+                  onClick={() => handleMenuItemClick(item.path)}
+                  className={`cursor-pointer flex items-center ${isDesktop && isMinimized ? 'justify-center p-3' : 'p-3'} rounded-xl transition-all duration-200 w-full text-left ${
+                    isActive 
+                      ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
+                      : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+                  } group relative`}
+                  title={isDesktop && isMinimized ? item.name : ''}
+                >
+                  <FontAwesomeIcon icon={item.icon} className={`w-5 h-5 ${isDesktop && isMinimized ? '' : 'mr-3'}`} />
+                  {(!isDesktop || !isMinimized) && (
+                    <span className="font-semibold">{item.name}</span>
+                  )}
+                  
+                  {/* Tooltip for minimized state */}
+                  {isDesktop && isMinimized && (
+                    <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                      {item.name}
+                    </div>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
         
         <div className="mt-auto pt-4 border-t border-gray-200 dark:border-gray-700">
