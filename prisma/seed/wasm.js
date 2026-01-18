@@ -128,6 +128,7 @@ exports.Prisma.UserScalarFieldEnum = {
   role: 'role',
   gender: 'gender',
   dob: 'dob',
+  active: 'active',
   createdAt: 'createdAt',
   updateAt: 'updateAt'
 };
@@ -184,6 +185,33 @@ exports.Prisma.TransactionDetailScalarFieldEnum = {
   updateAt: 'updateAt'
 };
 
+exports.Prisma.SubscriptionScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  plan: 'plan',
+  status: 'status',
+  price: 'price',
+  billingCycle: 'billingCycle',
+  autoRenew: 'autoRenew',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  createdAt: 'createdAt',
+  updateAt: 'updateAt'
+};
+
+exports.Prisma.SubscriptionPlanScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  price: 'price',
+  billingCycle: 'billingCycle',
+  active: 'active',
+  maxUsers: 'maxUsers',
+  createdAt: 'createdAt',
+  updateAt: 'updateAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -236,6 +264,19 @@ exports.Prisma.TransactionDetailOrderByRelevanceFieldEnum = {
   transactionId: 'transactionId',
   productId: 'productId'
 };
+
+exports.Prisma.SubscriptionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  plan: 'plan'
+};
+
+exports.Prisma.SubscriptionPlanOrderByRelevanceFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  description: 'description'
+};
 exports.GlobalRole = exports.$Enums.GlobalRole = {
   SUPERADMIN: 'SUPERADMIN',
   SUPPORT: 'SUPPORT',
@@ -249,6 +290,18 @@ exports.Role = exports.$Enums.Role = {
   CASHIER: 'CASHIER'
 };
 
+exports.SubscriptionStatus = exports.$Enums.SubscriptionStatus = {
+  TRIAL: 'TRIAL',
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  CANCELED: 'CANCELED'
+};
+
+exports.BillingCycle = exports.$Enums.BillingCycle = {
+  MONTHLY: 'MONTHLY',
+  YEARLY: 'YEARLY'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Store: 'Store',
@@ -256,7 +309,9 @@ exports.Prisma.ModelName = {
   Product: 'Product',
   Stock: 'Stock',
   Transaction: 'Transaction',
-  TransactionDetail: 'TransactionDetail'
+  TransactionDetail: 'TransactionDetail',
+  Subscription: 'Subscription',
+  SubscriptionPlan: 'SubscriptionPlan'
 };
 
 /**

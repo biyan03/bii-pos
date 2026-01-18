@@ -27,6 +27,7 @@ model User {
   role       GlobalRole  @default(CASHIER)
   gender     Int
   dob        DateTime
+  active     Boolean     @default(true)
   userStores UserStore[]
   createdAt  DateTime    @default(now())
   updateAt   DateTime?
@@ -42,14 +43,15 @@ enum GlobalRole {
 }
 
 model Store {
-  id          String        @id @default(uuid())
-  name        String
-  address     String?
-  userStores  UserStore[]
-  products    Product[]
-  transaction Transaction[]
-  createdAt   DateTime      @default(now())
-  updateAt    DateTime?
+  id            String         @id @default(uuid())
+  name          String
+  address       String?
+  userStores    UserStore[]
+  products      Product[]
+  transaction   Transaction[]
+  subscriptions Subscription[]
+  createdAt     DateTime       @default(now())
+  updateAt      DateTime?
 }
 
 model UserStore {
@@ -118,4 +120,45 @@ model TransactionDetail {
 
   transaction Transaction @relation(fields: [transactionId], references: [id])
   product     Product     @relation(fields: [productId], references: [id])
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  CANCELED
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+model Subscription {
+  id           String             @id @default(uuid())
+  storeId      String
+  plan         String
+  status       SubscriptionStatus @default(TRIAL)
+  price        Float
+  billingCycle BillingCycle       @default(MONTHLY)
+  autoRenew    Boolean            @default(true)
+  startDate    DateTime
+  endDate      DateTime?
+  createdAt    DateTime           @default(now())
+  updateAt     DateTime?
+
+  store Store @relation(fields: [storeId], references: [id])
+}
+
+model SubscriptionPlan {
+  id           String       @id @default(uuid())
+  code         String       @unique
+  name         String
+  description  String?
+  price        Float
+  billingCycle BillingCycle @default(MONTHLY)
+  active       Boolean      @default(true)
+  maxUsers     Int?         @default(5)
+  createdAt    DateTime     @default(now())
+  updateAt     DateTime?
 }

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getServerSession } from 'next-auth'
 import { authOptions } from '../api/auth/[...nextauth]/route'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -130,14 +131,20 @@ export default async function DashboardPage() {
               
               {/* Quick Action Buttons */}
               <div className="flex space-x-3 mt-4 lg:mt-0">
-                <button className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:shadow-lg hover:scale-105 flex items-center space-x-2">
+                <Link
+                  href="/pos"
+                  className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:shadow-lg hover:scale-105 flex items-center space-x-2"
+                >
                   <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
                   <span>New Sale</span>
-                </button>
-                <button className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:shadow-md flex items-center space-x-2">
+                </Link>
+                <Link
+                  href="/products"
+                  className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:shadow-md flex items-center space-x-2"
+                >
                   <FontAwesomeIcon icon={faCube} className="w-4 h-4" />
                   <span>Add Product</span>
-                </button>
+                </Link>
                 <button className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:shadow-md flex items-center space-x-2">
                   <FontAwesomeIcon icon={faFileAlt} className="w-4 h-4" />
                   <span>Reports</span>
@@ -230,10 +237,13 @@ export default async function DashboardPage() {
                   </div>
                 ))}
               </div>
-              <button className="w-full mt-4 text-center text-sm text-blue-600 hover:text-blue-700 font-medium py-2 rounded-lg hover:bg-gray-50 transition-all duration-200 dark:text-blue-400 dark:hover:text-blue-300 dark:hover:bg-gray-700 flex items-center justify-center space-x-2">
+              <Link
+                href="/products"
+                className="w-full mt-4 text-center text-sm text-blue-600 hover:text-blue-700 font-medium py-2 rounded-lg hover:bg-gray-50 transition-all duration-200 dark:text-blue-400 dark:hover:text-blue-300 dark:hover:bg-gray-700 flex items-center justify-center space-x-2"
+              >
                 <span>View All Products</span>
                 <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
-              </button>
+              </Link>
             </div>
           </div>
 

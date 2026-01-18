@@ -1,16 +1,13 @@
 'use client';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { signOut, useSession } from 'next-auth/react'
+import { useSession } from 'next-auth/react'
 import { useRouter, usePathname } from 'next/navigation'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useSidebar } from '@/contexts/SidebarContext'
-import { getHierarchicalMenuItemsForRole, getRoleDisplayName, getRoleColor, HierarchicalMenuItem } from '@/utils/roleBasedMenu'
+import { getHierarchicalMenuItemsForRole, HierarchicalMenuItem } from '@/utils/roleBasedMenu'
 import {
-  faSignOutAlt,
   faTimes,
-  faUserCircle,
-  faShieldAlt,
   faChevronDown,
   faChevronRight
 } from '@fortawesome/free-solid-svg-icons'
@@ -20,21 +17,13 @@ export default function Sidebar() {
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  
-  // State for tracking which menu items are expanded
+
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
-  
-  const handleLogout = () => {
-     signOut({ 
-       callbackUrl: '/login',
-       redirect: true
-     });
-   };
 
   const handleMenuItemClick = (path: string) => {
     // Navigate to the specified path
     router.push(path);
-    
+
     // Close sidebar on mobile and tablet when menu item is clicked
     if (isMobile || isTablet) {
       closeSidebar();
@@ -59,14 +48,46 @@ export default function Sidebar() {
     return getHierarchicalMenuItemsForRole(userRole);
   }, [userRole]);
 
-  // Check if current path matches any item path for active state
-  const isActiveItem = (item: HierarchicalMenuItem): boolean => {
-    if (item.path === pathname) return true;
-    if (item.children) {
-      return item.children.some(child => isActiveItem(child));
+  const isActiveItem = useCallback(
+    (item: HierarchicalMenuItem): boolean => {
+      if (item.path === pathname) return true;
+      if (item.children) {
+        return item.children.some(child => isActiveItem(child));
+      }
+      return false;
+    },
+    [pathname]
+  );
+
+  // Auto-expand menu items when path changes
+  useEffect(() => {
+    const parentsToExpand = new Set<string>();
+
+    const findParents = (items: HierarchicalMenuItem[]) => {
+      items.forEach(item => {
+        if (item.children && isActiveItem(item)) {
+          parentsToExpand.add(item.id);
+          findParents(item.children);
+        }
+      });
+    };
+
+    findParents(hierarchicalMenuItems);
+
+    if (parentsToExpand.size > 0) {
+      setExpandedItems(prev => {
+        const next = new Set(prev);
+        let hasChanges = false;
+        parentsToExpand.forEach(id => {
+          if (!next.has(id)) {
+            next.add(id);
+            hasChanges = true;
+          }
+        });
+        return hasChanges ? next : prev;
+      });
     }
-    return false;
-  };
+  }, [hierarchicalMenuItems, isActiveItem]);
 
   // Recursive component for rendering menu items
   const renderMenuItem = (item: HierarchicalMenuItem, depth: number = 0) => {
@@ -74,16 +95,15 @@ export default function Sidebar() {
     const isActive = isActiveItem(item);
     const hasChildren = item.children && item.children.length > 0;
     const paddingLeft = depth === 0 ? '' : depth === 1 ? 'pl-4' : 'pl-8';
-    
+
     return (
       <li key={item.id} className="relative">
         {/* Parent/Item Button */}
         <div
-          className={`flex items-center ${isDesktop && isMinimized ? 'justify-center p-2' : `p-2 ${paddingLeft}`} rounded-lg transition-all duration-200 cursor-pointer ${
-            isActive 
-              ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
-              : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-          } group relative`}
+          className={`flex items-center ${isDesktop && isMinimized ? 'justify-center p-2' : `p-2 ${paddingLeft}`} rounded-lg transition-all duration-200 cursor-pointer ${isActive
+            ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md'
+            : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+            } group relative`}
           onClick={() => {
             if (hasChildren && !isMinimized) {
               toggleExpanded(item.id);
@@ -94,11 +114,11 @@ export default function Sidebar() {
           title={isDesktop && isMinimized ? `${item.name} - ${item.description}` : ''}
         >
           {/* Icon */}
-          <FontAwesomeIcon 
-            icon={item.icon} 
-            className={`w-4 h-4 ${isDesktop && isMinimized ? '' : 'mr-3'} flex-shrink-0`} 
+          <FontAwesomeIcon
+            icon={item.icon}
+            className={`w-4 h-4 ${isDesktop && isMinimized ? '' : 'mr-3'} flex-shrink-0`}
           />
-          
+
           {/* Text content (hidden in minimized mode) */}
           {(!isDesktop || !isMinimized) && (
             <>
@@ -107,15 +127,15 @@ export default function Sidebar() {
                   {item.name}
                 </span>
               </div>
-              
+
               {/* Expand/Collapse icon for parent items */}
               {hasChildren && (
-                <FontAwesomeIcon 
-                  icon={isExpanded ? faChevronDown : faChevronRight} 
-                  className="w-3 h-3 ml-2 transition-transform duration-200" 
+                <FontAwesomeIcon
+                  icon={isExpanded ? faChevronDown : faChevronRight}
+                  className="w-3 h-3 ml-2 transition-transform duration-200"
                 />
               )}
-              
+
               {/* Direct navigation for items with paths */}
               {item.path && hasChildren && (
                 <button
@@ -130,7 +150,7 @@ export default function Sidebar() {
               )}
             </>
           )}
-          
+
           {/* Tooltip for minimized state */}
           {isDesktop && isMinimized && (
             <div className="absolute left-full ml-2 px-3 py-2 bg-gray-900 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 max-w-xs">
@@ -143,12 +163,11 @@ export default function Sidebar() {
             </div>
           )}
         </div>
-        
+
         {/* Children (collapsible) */}
         {hasChildren && (!isDesktop || !isMinimized) && (
-          <div className={`transition-all duration-300 ease-in-out overflow-hidden ${
-            isExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
-          }`}>
+          <div className={`transition-all duration-300 ease-in-out overflow-hidden ${isExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+            }`}>
             <ul className="mt-1 space-y-1">
               {item.children!.map(child => renderMenuItem(child, depth + 1))}
             </ul>
@@ -162,12 +181,12 @@ export default function Sidebar() {
     <>
       {/* Overlay for mobile and tablet */}
       {(isMobile || isTablet) && isSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/40 z-40" 
+        <div
+          className="fixed inset-0 bg-black/40 z-40"
           onClick={closeSidebar}
         />
       )}
-      
+
       {/* Sidebar */}
       <nav className={`
         ${isDesktop ? 'static' : 'fixed'} top-0 left-0 z-50
@@ -175,12 +194,11 @@ export default function Sidebar() {
         dark:bg-gray-800 dark:shadow-gray-900 
         border-r border-gray-200 dark:border-gray-700
         transform transition-transform duration-300 ease-in-out
-        ${
-          isSidebarOpen 
-            ? 'translate-x-0' 
-            : isDesktop 
-              ? '-translate-x-full' 
-              : '-translate-x-full'
+        ${isSidebarOpen
+          ? 'translate-x-0'
+          : isDesktop
+            ? '-translate-x-full'
+            : '-translate-x-full'
         }
       `}>
         <div className={`${isDesktop && isMinimized ? 'mb-4' : 'mb-6'} flex-shrink-0`}>
@@ -193,7 +211,7 @@ export default function Sidebar() {
                 <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">Point of Sales System</p>
               </div>
             )}
-            
+
             {/* Minimized logo for desktop */}
             {isDesktop && isMinimized && (
               <div className="w-full flex justify-center">
@@ -202,7 +220,7 @@ export default function Sidebar() {
                 </div>
               </div>
             )}
-            
+
             {/* Close button for mobile and tablet */}
             {(isMobile || isTablet) && (
               <button
@@ -214,9 +232,9 @@ export default function Sidebar() {
               </button>
             )}
           </div>
-          
+
         </div>
-        
+
         {/* Scrollable Menu Container */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin smooth-scroll min-h-0">
           <ul className="space-y-1 py-2">

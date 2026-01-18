@@ -1,16 +1,11 @@
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
   faChartLine,
   faChartBar,
-  faMoneyBill,
   faBox,
   faUsers,
-  faShoppingCart,
-  faCog,
   faStore,
   faUserShield,
-  faDatabase,
   faReceipt,
   faCashRegister,
   faUserCog,
@@ -18,20 +13,8 @@ import {
   faWarehouse,
   faFileAlt,
   faShieldAlt,
-  faChartPie,
-  faBell,
-  faCalendarAlt,
-  faHeadset,
   faCogs,
-  faKey,
-  faFolder,
-  faList,
-  faEdit,
-  faEye,
-  faPlus,
-  faHistory,
-  faCheckCircle,
-  faExclamationTriangle
+  faList
 } from '@fortawesome/free-solid-svg-icons';
 
 // Define GlobalRole type to match Prisma schema
@@ -84,19 +67,9 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
             id: 'user-list',
             name: 'User List',
             icon: faList,
-            path: '/admin/users',
+            path: '/administration/users',
             roles: ['SUPERADMIN'],
             description: 'View all users',
-            level: 3,
-            parentId: 'user-management'
-          },
-          {
-            id: 'user-create',
-            name: 'Create User',
-            icon: faPlus,
-            path: '/admin/users/create',
-            roles: ['SUPERADMIN'],
-            description: 'Add new user',
             level: 3,
             parentId: 'user-management'
           },
@@ -104,7 +77,7 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
             id: 'user-roles',
             name: 'Role Management',
             icon: faShieldAlt,
-            path: '/admin/users/roles',
+            path: '/administration/roles',
             roles: ['SUPERADMIN'],
             description: 'Manage user roles',
             level: 3,
@@ -125,32 +98,52 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
             id: 'store-list',
             name: 'Store List',
             icon: faList,
-            path: '/admin/stores',
+            path: '/administration/stores',
             roles: ['SUPERADMIN'],
             description: 'View all stores',
             level: 3,
             parentId: 'store-management'
           },
           {
-            id: 'store-create',
-            name: 'Create Store',
-            icon: faPlus,
-            path: '/admin/stores/create',
+            id: 'subscription-management',
+            name: 'Subscription Management',
+            icon: faReceipt,
+            path: '/administration/subscriptions',
             roles: ['SUPERADMIN'],
-            description: 'Add new store',
+            description: 'Manage store subscriptions',
             level: 3,
             parentId: 'store-management'
           },
           {
-            id: 'store-settings',
-            name: 'Global Settings',
-            icon: faCogs,
-            path: '/admin/stores/settings',
+            id: 'subscription-plans',
+            name: 'Subscription Plans',
+            icon: faReceipt,
+            path: '/administration/subscriptions/plans',
             roles: ['SUPERADMIN'],
-            description: 'Global store settings',
+            description: 'Manage subscription packages',
             level: 3,
             parentId: 'store-management'
-          }
+          },
+          // {
+          //   id: 'store-create',
+          //   name: 'Create Store',
+          //   icon: faPlus,
+          //   path: '/admin/stores/create',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'Add new store',
+          //   level: 3,
+          //   parentId: 'store-management'
+          // },
+          // {
+          //   id: 'store-settings',
+          //   name: 'Global Settings',
+          //   icon: faCogs,
+          //   path: '/admin/stores/settings',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'Global store settings',
+          //   level: 3,
+          //   parentId: 'store-management'
+          // }
         ]
       },
       {
@@ -162,36 +155,36 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
         level: 2,
         parentId: 'system-admin',
         children: [
-          {
-            id: 'analytics-reports',
-            name: 'Analytics Reports',
-            icon: faChartPie,
-            path: '/admin/reports/analytics',
-            roles: ['SUPERADMIN'],
-            description: 'System analytics',
-            level: 3,
-            parentId: 'system-reports'
-          },
-          {
-            id: 'audit-logs',
-            name: 'Audit Logs',
-            icon: faHistory,
-            path: '/admin/reports/audit',
-            roles: ['SUPERADMIN'],
-            description: 'System audit trails',
-            level: 3,
-            parentId: 'system-reports'
-          },
-          {
-            id: 'security-reports',
-            name: 'Security Reports',
-            icon: faShieldAlt,
-            path: '/admin/reports/security',
-            roles: ['SUPERADMIN'],
-            description: 'Security analysis',
-            level: 3,
-            parentId: 'system-reports'
-          }
+          // {
+          //   id: 'analytics-reports',
+          //   name: 'Analytics Reports',
+          //   icon: faChartPie,
+          //   path: '/admin/reports/analytics',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'System analytics',
+          //   level: 3,
+          //   parentId: 'system-reports'
+          // },
+          // {
+          //   id: 'audit-logs',
+          //   name: 'Audit Logs',
+          //   icon: faHistory,
+          //   path: '/admin/reports/audit',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'System audit trails',
+          //   level: 3,
+          //   parentId: 'system-reports'
+          // },
+          // {
+          //   id: 'security-reports',
+          //   name: 'Security Reports',
+          //   icon: faShieldAlt,
+          //   path: '/admin/reports/security',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'Security analysis',
+          //   level: 3,
+          //   parentId: 'system-reports'
+          // }
         ]
       },
       {
@@ -203,36 +196,36 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
         level: 2,
         parentId: 'system-admin',
         children: [
-          {
-            id: 'api-keys',
-            name: 'API Keys',
-            icon: faKey,
-            path: '/admin/config/api-keys',
-            roles: ['SUPERADMIN'],
-            description: 'Manage API keys',
-            level: 3,
-            parentId: 'system-config'
-          },
-          {
-            id: 'notifications',
-            name: 'Notifications',
-            icon: faBell,
-            path: '/admin/config/notifications',
-            roles: ['SUPERADMIN'],
-            description: 'Notification settings',
-            level: 3,
-            parentId: 'system-config'
-          },
-          {
-            id: 'support-center',
-            name: 'Support Center',
-            icon: faHeadset,
-            path: '/admin/config/support',
-            roles: ['SUPERADMIN'],
-            description: 'Support configuration',
-            level: 3,
-            parentId: 'system-config'
-          }
+          // {
+          //   id: 'api-keys',
+          //   name: 'API Keys',
+          //   icon: faKey,
+          //   path: '/admin/config/api-keys',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'Manage API keys',
+          //   level: 3,
+          //   parentId: 'system-config'
+          // },
+          // {
+          //   id: 'notifications',
+          //   name: 'Notifications',
+          //   icon: faBell,
+          //   path: '/admin/config/notifications',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'Notification settings',
+          //   level: 3,
+          //   parentId: 'system-config'
+          // },
+          // {
+          //   id: 'support-center',
+          //   name: 'Support Center',
+          //   icon: faHeadset,
+          //   path: '/admin/config/support',
+          //   roles: ['SUPERADMIN'],
+          //   description: 'Support configuration',
+          //   level: 3,
+          //   parentId: 'system-config'
+          // }
         ]
       }
     ]
@@ -266,36 +259,36 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
         level: 2,
         parentId: 'store-operations',
         children: [
-          {
-            id: 'inventory-overview',
-            name: 'Inventory Overview',
-            icon: faEye,
-            path: '/inventory',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'View inventory status',
-            level: 3,
-            parentId: 'inventory'
-          },
-          {
-            id: 'inventory-adjustments',
-            name: 'Stock Adjustments',
-            icon: faEdit,
-            path: '/inventory/adjustments',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Adjust stock levels',
-            level: 3,
-            parentId: 'inventory'
-          },
-          {
-            id: 'inventory-alerts',
-            name: 'Low Stock Alerts',
-            icon: faExclamationTriangle,
-            path: '/inventory/alerts',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Manage stock alerts',
-            level: 3,
-            parentId: 'inventory'
-          }
+          // {
+          //   id: 'inventory-overview',
+          //   name: 'Inventory Overview',
+          //   icon: faEye,
+          //   path: '/inventory',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'View inventory status',
+          //   level: 3,
+          //   parentId: 'inventory'
+          // },
+          // {
+          //   id: 'inventory-adjustments',
+          //   name: 'Stock Adjustments',
+          //   icon: faEdit,
+          //   path: '/inventory/adjustments',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'Adjust stock levels',
+          //   level: 3,
+          //   parentId: 'inventory'
+          // },
+          // {
+          //   id: 'inventory-alerts',
+          //   name: 'Low Stock Alerts',
+          //   icon: faExclamationTriangle,
+          //   path: '/inventory/alerts',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'Manage stock alerts',
+          //   level: 3,
+          //   parentId: 'inventory'
+          // }
         ]
       },
       {
@@ -317,26 +310,26 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
             level: 3,
             parentId: 'products'
           },
-          {
-            id: 'product-categories',
-            name: 'Categories',
-            icon: faFolder,
-            path: '/products/categories',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Manage categories',
-            level: 3,
-            parentId: 'products'
-          },
-          {
-            id: 'product-create',
-            name: 'Add Product',
-            icon: faPlus,
-            path: '/products/create',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Add new product',
-            level: 3,
-            parentId: 'products'
-          }
+          // {
+          //   id: 'product-categories',
+          //   name: 'Categories',
+          //   icon: faFolder,
+          //   path: '/products/categories',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'Manage categories',
+          //   level: 3,
+          //   parentId: 'products'
+          // },
+          // {
+          //   id: 'product-create',
+          //   name: 'Add Product',
+          //   icon: faPlus,
+          //   path: '/products/create',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'Add new product',
+          //   level: 3,
+          //   parentId: 'products'
+          // }
         ]
       },
       {
@@ -348,36 +341,36 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
         level: 2,
         parentId: 'store-operations',
         children: [
-          {
-            id: 'staff-list',
-            name: 'Staff List',
-            icon: faUsers,
-            path: '/staff',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'View all staff',
-            level: 3,
-            parentId: 'staff-management'
-          },
-          {
-            id: 'staff-schedule',
-            name: 'Scheduling',
-            icon: faCalendarAlt,
-            path: '/staff/schedule',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Manage schedules',
-            level: 3,
-            parentId: 'staff-management'
-          },
-          {
-            id: 'staff-performance',
-            name: 'Performance',
-            icon: faChartBar,
-            path: '/staff/performance',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Staff performance',
-            level: 3,
-            parentId: 'staff-management'
-          }
+          // {
+          //   id: 'staff-list',
+          //   name: 'Staff List',
+          //   icon: faUsers,
+          //   path: '/staff',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'View all staff',
+          //   level: 3,
+          //   parentId: 'staff-management'
+          // },
+          // {
+          //   id: 'staff-schedule',
+          //   name: 'Scheduling',
+          //   icon: faCalendarAlt,
+          //   path: '/staff/schedule',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'Manage schedules',
+          //   level: 3,
+          //   parentId: 'staff-management'
+          // },
+          // {
+          //   id: 'staff-performance',
+          //   name: 'Performance',
+          //   icon: faChartBar,
+          //   path: '/staff/performance',
+          //   roles: ['SUPERADMIN', 'OWNER'],
+          //   description: 'Staff performance',
+          //   level: 3,
+          //   parentId: 'staff-management'
+          // }
         ]
       }
     ]
@@ -392,98 +385,98 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
     description: 'Sales data and analytics',
     level: 1,
     children: [
-      {
-        id: 'sales-overview',
-        name: 'Sales Overview',
-        icon: faChartLine,
-        path: '/analytics',
-        roles: ['SUPERADMIN', 'OWNER'],
-        description: 'Sales performance overview',
-        level: 2,
-        parentId: 'sales-analytics'
-      },
-      {
-        id: 'financial-reports',
-        name: 'Financial Reports',
-        icon: faMoneyBill,
-        roles: ['SUPERADMIN', 'OWNER'],
-        description: 'Financial analysis',
-        level: 2,
-        parentId: 'sales-analytics',
-        children: [
-          {
-            id: 'revenue-reports',
-            name: 'Revenue Reports',
-            icon: faChartPie,
-            path: '/finance/revenue',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Revenue analysis',
-            level: 3,
-            parentId: 'financial-reports'
-          },
-          {
-            id: 'profit-loss',
-            name: 'Profit & Loss',
-            icon: faFileAlt,
-            path: '/finance/profit-loss',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'P&L statements',
-            level: 3,
-            parentId: 'financial-reports'
-          },
-          {
-            id: 'tax-reports',
-            name: 'Tax Reports',
-            icon: faReceipt,
-            path: '/finance/tax',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Tax documentation',
-            level: 3,
-            parentId: 'financial-reports'
-          }
-        ]
-      },
-      {
-        id: 'customer-analytics',
-        name: 'Customer Analytics',
-        icon: faUsers,
-        roles: ['SUPERADMIN', 'OWNER'],
-        description: 'Customer insights',
-        level: 2,
-        parentId: 'sales-analytics',
-        children: [
-          {
-            id: 'customer-list',
-            name: 'Customer Database',
-            icon: faDatabase,
-            path: '/customers',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Customer information',
-            level: 3,
-            parentId: 'customer-analytics'
-          },
-          {
-            id: 'loyalty-program',
-            name: 'Loyalty Program',
-            icon: faCheckCircle,
-            path: '/customers/loyalty',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Customer loyalty',
-            level: 3,
-            parentId: 'customer-analytics'
-          },
-          {
-            id: 'customer-insights',
-            name: 'Customer Insights',
-            icon: faChartPie,
-            path: '/customers/insights',
-            roles: ['SUPERADMIN', 'OWNER'],
-            description: 'Customer behavior',
-            level: 3,
-            parentId: 'customer-analytics'
-          }
-        ]
-      }
+      // {
+      //   id: 'sales-overview',
+      //   name: 'Sales Overview',
+      //   icon: faChartLine,
+      //   path: '/analytics',
+      //   roles: ['SUPERADMIN', 'OWNER'],
+      //   description: 'Sales performance overview',
+      //   level: 2,
+      //   parentId: 'sales-analytics'
+      // },
+      // {
+      //   id: 'financial-reports',
+      //   name: 'Financial Reports',
+      //   icon: faMoneyBill,
+      //   roles: ['SUPERADMIN', 'OWNER'],
+      //   description: 'Financial analysis',
+      //   level: 2,
+      //   parentId: 'sales-analytics',
+      //   children: [
+      //     {
+      //       id: 'revenue-reports',
+      //       name: 'Revenue Reports',
+      //       icon: faChartPie,
+      //       path: '/finance/revenue',
+      //       roles: ['SUPERADMIN', 'OWNER'],
+      //       description: 'Revenue analysis',
+      //       level: 3,
+      //       parentId: 'financial-reports'
+      //     },
+      //     {
+      //       id: 'profit-loss',
+      //       name: 'Profit & Loss',
+      //       icon: faFileAlt,
+      //       path: '/finance/profit-loss',
+      //       roles: ['SUPERADMIN', 'OWNER'],
+      //       description: 'P&L statements',
+      //       level: 3,
+      //       parentId: 'financial-reports'
+      //     },
+      //     {
+      //       id: 'tax-reports',
+      //       name: 'Tax Reports',
+      //       icon: faReceipt,
+      //       path: '/finance/tax',
+      //       roles: ['SUPERADMIN', 'OWNER'],
+      //       description: 'Tax documentation',
+      //       level: 3,
+      //       parentId: 'financial-reports'
+      //     }
+      //   ]
+      // },
+      // {
+      //   id: 'customer-analytics',
+      //   name: 'Customer Analytics',
+      //   icon: faUsers,
+      //   roles: ['SUPERADMIN', 'OWNER'],
+      //   description: 'Customer insights',
+      //   level: 2,
+      //   parentId: 'sales-analytics',
+      //   children: [
+      //     {
+      //       id: 'customer-list',
+      //       name: 'Customer Database',
+      //       icon: faDatabase,
+      //       path: '/customers',
+      //       roles: ['SUPERADMIN', 'OWNER'],
+      //       description: 'Customer information',
+      //       level: 3,
+      //       parentId: 'customer-analytics'
+      //     },
+      //     {
+      //       id: 'loyalty-program',
+      //       name: 'Loyalty Program',
+      //       icon: faCheckCircle,
+      //       path: '/customers/loyalty',
+      //       roles: ['SUPERADMIN', 'OWNER'],
+      //       description: 'Customer loyalty',
+      //       level: 3,
+      //       parentId: 'customer-analytics'
+      //     },
+      //     {
+      //       id: 'customer-insights',
+      //       name: 'Customer Insights',
+      //       icon: faChartPie,
+      //       path: '/customers/insights',
+      //       roles: ['SUPERADMIN', 'OWNER'],
+      //       description: 'Customer behavior',
+      //       level: 3,
+      //       parentId: 'customer-analytics'
+      //     }
+      //   ]
+      // }
     ]
   },
   
@@ -515,51 +508,51 @@ export const hierarchicalMenuItems: HierarchicalMenuItem[] = [
         level: 2,
         parentId: 'point-of-sale',
         children: [
-          {
-            id: 'transaction-history',
-            name: 'Transaction History',
-            icon: faHistory,
-            path: '/transactions',
-            roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-            description: 'View transactions',
-            level: 3,
-            parentId: 'transactions'
-          },
-          {
-            id: 'daily-sales',
-            name: 'Daily Sales',
-            icon: faChartLine,
-            path: '/transactions/daily',
-            roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-            description: 'Daily sales summary',
-            level: 3,
-            parentId: 'transactions'
-          }
+          // {
+          //   id: 'transaction-history',
+          //   name: 'Transaction History',
+          //   icon: faHistory,
+          //   path: '/transactions',
+          //   roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+          //   description: 'View transactions',
+          //   level: 3,
+          //   parentId: 'transactions'
+          // },
+          // {
+          //   id: 'daily-sales',
+          //   name: 'Daily Sales',
+          //   icon: faChartLine,
+          //   path: '/transactions/daily',
+          //   roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+          //   description: 'Daily sales summary',
+          //   level: 3,
+          //   parentId: 'transactions'
+          // }
         ]
       },
-      {
-        id: 'orders',
-        name: 'Order Management',
-        icon: faShoppingCart,
-        path: '/orders',
-        roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-        description: 'Manage customer orders',
-        level: 2,
-        parentId: 'point-of-sale'
-      }
+      // {
+      //   id: 'orders',
+      //   name: 'Order Management',
+      //   icon: faShoppingCart,
+      //   path: '/orders',
+      //   roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+      //   description: 'Manage customer orders',
+      //   level: 2,
+      //   parentId: 'point-of-sale'
+      // }
     ]
   },
   
   // Level 1: Settings (All roles)
-  {
-    id: 'settings',
-    name: 'Settings',
-    icon: faCog,
-    path: '/settings',
-    roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
-    description: 'Personal settings and preferences',
-    level: 1
-  }
+  // {
+  //   id: 'settings',
+  //   name: 'Settings',
+  //   icon: faCog,
+  //   path: '/settings',
+  //   roles: ['SUPERADMIN', 'OWNER', 'CASHIER'],
+  //   description: 'Personal settings and preferences',
+  //   level: 1
+  // }
 ];
 // Utility function to filter hierarchical menu items based on user role
 export const getHierarchicalMenuItemsForRole = (userRole: GlobalRole): HierarchicalMenuItem[] => {
